@@ -1,4 +1,4 @@
-"""Alexa skill entry point: routes spoken questions to OpenAI."""
+"""Alexa skill entry point: routes spoken questions to an LLM."""
 
 import logging
 
@@ -25,15 +25,15 @@ def launch_handler(handler_input):
 
 @sb.request_handler(can_handle_func=is_intent_name("AskQuestionIntent"))
 def ask_question_handler(handler_input):
-    """Send the spoken question to OpenAI and speak the answer.
+    """Send the spoken question to the LLM and speak the answer.
 
-    The OpenAI response id is kept in the session attributes, so follow-up
+    The conversation history is kept in the session attributes, so follow-up
     questions in the same session continue the conversation.
     """
     question = get_slot_value_v2(handler_input, "query").value
     logger.info("Question: %s", question)
     session = handler_input.attributes_manager.session_attributes
-    answer, session["previous_response_id"] = llm.ask(question, session.get("previous_response_id"))
+    answer, session["history"] = llm.ask(question, session.get("history", []))
     return handler_input.response_builder.speak(answer).ask(REPROMPT).response
 
 
